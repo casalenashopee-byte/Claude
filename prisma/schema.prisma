@@ -91,6 +91,7 @@ model User {
   storeSettings   StoreSettings?
   referralWallet  ReferralWallet?
   resetTokens     PasswordResetToken[]
+  emailLinks      EmailAccountLink[]
 }
 
 model PasswordResetToken {
@@ -396,4 +397,19 @@ model ReferralWallet {
   totalEarned      Float    @default(0)
   totalWithdrawn   Float    @default(0)
   updatedAt        DateTime @updatedAt
+}
+
+model EmailAccountLink {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token           String   @unique
+  label           String
+  encryptedKey    String
+  encryptedCred   String
+  folder          String   @default("both")
+  createdAt       DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
 }
