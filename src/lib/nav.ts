@@ -48,6 +48,10 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    label: "Ferramentas",
+    items: [{ label: "E-mails", href: "/emails", icon: "Mail" }],
+  },
+  {
     label: "Configuração",
     items: [{ label: "Perfil", href: "/perfil", icon: "UserCircle" }],
   },
