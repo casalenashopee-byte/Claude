@@ -17,6 +17,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Missing clientKey or credential" }, { status: 400 });
   }
 
+  if (typeof clientKey !== "string" || clientKey.length > 200) {
+    return NextResponse.json({ error: "Invalid clientKey" }, { status: 400 });
+  }
+
+  const credParts = credential.split(":");
+  if (credParts.length < 2 || credential.length > 1000) {
+    return NextResponse.json({ error: "Invalid credential format" }, { status: 400 });
+  }
+
+  const validFolders = ["both", "inbox", "junkemail"];
+  if (folder && !validFolders.includes(folder)) {
+    return NextResponse.json({ error: "Invalid folder" }, { status: 400 });
+  }
+
   const token = randomBytes(24).toString("hex");
   const encryptedKey = encrypt(clientKey);
   const encryptedCred = encrypt(credential);

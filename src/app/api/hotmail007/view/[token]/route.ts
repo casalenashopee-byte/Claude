@@ -10,6 +10,11 @@ const WINDOW_MS = 60_000;
 
 function checkRate(key: string): boolean {
   const now = Date.now();
+  if (RATE_LIMIT.size > 10_000) {
+    for (const [k, v] of RATE_LIMIT) {
+      if (now > v.reset) RATE_LIMIT.delete(k);
+    }
+  }
   const entry = RATE_LIMIT.get(key);
   if (!entry || now > entry.reset) {
     RATE_LIMIT.set(key, { count: 1, reset: now + WINDOW_MS });

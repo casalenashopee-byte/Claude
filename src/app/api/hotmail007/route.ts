@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSessionUserId } from "@/lib/auth";
 
 const BASE = "https://gapi.hotmail007.com";
 
@@ -21,6 +22,11 @@ const WINDOW_MS = 60_000;
 
 function checkRate(ip: string): boolean {
   const now = Date.now();
+  if (RATE_LIMIT.size > 10_000) {
+    for (const [k, v] of RATE_LIMIT) {
+      if (now > v.reset) RATE_LIMIT.delete(k);
+    }
+  }
   const entry = RATE_LIMIT.get(ip);
   if (!entry || now > entry.reset) {
     RATE_LIMIT.set(ip, { count: 1, reset: now + WINDOW_MS });
@@ -31,7 +37,12 @@ function checkRate(ip: string): boolean {
   return true;
 }
 
-function handleRequest(req: NextRequest) {
+async function handleRequest(req: NextRequest) {
+  const userId = await getSessionUserId();
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const ip = req.headers.get("x-forwarded-for") || "unknown";
   if (!checkRate(ip)) {
     return NextResponse.json(
