@@ -1,8 +1,6 @@
-// Schema do banco de dados — VendaFácil
-// SQLite local (arquivo único, fácil de rodar em qualquer lugar)
-
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {
