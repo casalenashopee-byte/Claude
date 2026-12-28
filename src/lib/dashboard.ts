@@ -64,11 +64,31 @@ export async function getDashboardData(userId: string, period: PeriodKey) {
   const overdue = pendingReceivables.filter((r) => r.status === "ATRASADO");
   const totalOverdue = round2(overdue.reduce((s, r) => s + r.totalCharged, 0));
 
-  const [catalog, saleCountAllTime] = await Promise.all([
+  const [catalog, saleCountAllTime, expenses] = await Promise.all([
     prisma.catalogSettings.findUnique({ where: { userId } }),
     prisma.sale.count({ where: { userId } }),
+    prisma.expense.findMany({
+      where: { userId, date: { gte: start, lte: end } },
+      select: { amount: true },
+    }),
   ]);
   void cashEntryCount;
+
+  const totalExpenses = round2(expenses.reduce((s, e) => s + e.amount, 0));
+
+  const topProductMap = new Map<string, { name: string; qty: number; revenue: number }>();
+  for (const sale of sales) {
+    for (const item of sale.items) {
+      const key = item.productId || item.name;
+      const cur = topProductMap.get(key) || { name: item.name, qty: 0, revenue: 0 };
+      cur.qty += item.qty;
+      cur.revenue = round2(cur.revenue + item.subtotal);
+      topProductMap.set(key, cur);
+    }
+  }
+  const topProducts = [...topProductMap.values()]
+    .sort((a, b) => b.revenue - a.revenue)
+    .slice(0, 5);
 
   const catalogProductCount = catalog
     ? await prisma.product.count({ where: { userId, inCatalog: true } })
@@ -85,6 +105,8 @@ export async function getDashboardData(userId: string, period: PeriodKey) {
     totalPendingReceivable,
     overdueCount: overdue.length,
     totalOverdue,
+    topProducts,
+    totalExpenses,
     steps: {
       hasProduct: productCount > 0,
       hasSale: saleCountAllTime > 0,

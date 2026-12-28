@@ -126,6 +126,58 @@ export default async function DashboardPage({
         </Card>
       </div>
 
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardTitle title="Produtos mais vendidos" />
+          {data.topProducts.length === 0 ? (
+            <p className="text-sm text-muted">Sem dados no período.</p>
+          ) : (
+            <div className="space-y-2.5">
+              {data.topProducts.map((p, i) => (
+                <div key={i} className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[10px] font-bold text-brand">
+                      {i + 1}
+                    </span>
+                    <span className="truncate">{p.name}</span>
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className="text-xs text-muted">{p.qty} un.</span>
+                    <span className="font-medium w-20 text-right">{formatBRL(p.revenue)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+
+        <Card>
+          <CardTitle title="Balanço financeiro" />
+          <div className="space-y-3 text-sm">
+            <div className="flex justify-between">
+              <span className="text-muted">Receita total</span>
+              <span className="font-medium text-brand">{formatBRL(data.metrics.totalVendas)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted">Gastos no período</span>
+              <span className="font-medium text-danger">{formatBRL(data.totalExpenses)}</span>
+            </div>
+            <div className="border-t border-border pt-2 flex justify-between">
+              <span className="font-medium">Resultado</span>
+              <span className={`font-semibold ${data.metrics.lucroLiquido - data.totalExpenses >= 0 ? "text-brand" : "text-danger"}`}>
+                {formatBRL(data.metrics.lucroLiquido - data.totalExpenses)}
+              </span>
+            </div>
+            <Link
+              href="/financeiro/gastos"
+              className="block text-xs text-brand font-medium hover:underline pt-1"
+            >
+              Ver detalhes de gastos →
+            </Link>
+          </div>
+        </Card>
+      </div>
+
       <Card className="mt-4">
         <CardTitle
           title="Vendas recentes"
