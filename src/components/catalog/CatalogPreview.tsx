@@ -123,15 +123,20 @@ export function CatalogPreview({
               }
             >
               <div
-                className={
+                className={`relative ${
                   settings.layout === "list"
                     ? "h-16 w-16 shrink-0 rounded-lg bg-black/5 overflow-hidden"
                     : "aspect-square w-full rounded-lg bg-black/5 overflow-hidden"
-                }
+                }`}
               >
                 {p.images[0] && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.images[0]} alt="" className="h-full w-full object-cover" />
+                )}
+                {settings.showStock && p.type === "FISICO" && p.stockQty > 0 && p.stockQty <= 5 && (
+                  <span className="absolute top-1 left-1 rounded bg-amber-500 px-1 py-0.5 text-[10px] font-bold text-white leading-none">
+                    Últimas {p.stockQty}!
+                  </span>
                 )}
               </div>
               <div className={settings.layout === "list" ? "" : "mt-2"}>
@@ -143,6 +148,17 @@ export function CatalogPreview({
                   <p className="text-xs opacity-60">
                     {p.stockQty > 0 ? `${p.stockQty} em estoque` : "Sem estoque"}
                   </p>
+                )}
+                {settings.whatsapp && (
+                  <a
+                    href={`https://wa.me/${settings.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(`Olá! Tenho interesse no produto: ${p.name} (${formatBRL(p.retailPrice)})`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-1 inline-block rounded-full px-2.5 py-1 text-[11px] font-medium text-white"
+                    style={{ background: settings.buttonColor }}
+                  >
+                    Quero este!
+                  </a>
                 )}
               </div>
             </div>

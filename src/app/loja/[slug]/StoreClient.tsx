@@ -178,10 +178,15 @@ export function StoreClient({
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
           {filtered.map((p) => (
             <div key={p.id} className="rounded-xl border border-border bg-surface p-2">
-              <div className="aspect-square overflow-hidden rounded-lg bg-surface-muted">
+              <div className="relative aspect-square overflow-hidden rounded-lg bg-surface-muted">
                 {p.images[0] && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.images[0]} alt="" className="h-full w-full object-cover" />
+                )}
+                {p.type === "FISICO" && p.stockQty > 0 && p.stockQty <= 5 && (
+                  <span className="absolute top-1.5 left-1.5 rounded-md bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    Restam {p.stockQty}!
+                  </span>
                 )}
               </div>
               <p className="mt-2 text-sm font-medium truncate">{p.name}</p>
